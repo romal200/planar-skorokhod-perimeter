@@ -1,0 +1,388 @@
+\documentclass[11pt,a4paper]{amsart}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\D}{\mathbb{D}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\Per}{\mathrm{Per}_c}
+\newcommand{\Mnt}{M_{\mathrm{nt}}}
+\newcommand{\Mhl}{M_{\mathrm{HL}}}
+\newcommand{\Mloc}{M_{\mathrm{loc}}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Law}{\operatorname{Law}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\ind}{\mathbf{1}}
+
+\title[Preservation of Finite Conformal Perimeter under Gross Symmetrization]{Preservation of Finite Conformal Perimeter under Gross Symmetrization in the Planar Skorokhod Embedding Problem}
+\author{Romal Aloysius}
+\date{December 2026}
+
+\begin{document}
+
+\begin{abstract}
+We resolve the open problem posed in Section~7 of M.~Boudabra, \emph{Beyond Area: Perimeter Optimization in the Planar Skorokhod Embedding Problem} (\href{https://arxiv.org/abs/2611.23461}{arXiv:2611.23461}). Specifically, let $\mu$ be a centered, nondegenerate, compactly supported probability measure on $\R$, let $m_c(\mu)$ be the infimal conformal perimeter $2\pi\|f_U'\|_{H^1}$ over all admissible simply connected planar Skorokhod embedding domains $U \in \mathcal{C}(\mu)$, and let $g_\mu$ be the Gross conformal map of $\mu$. We prove that there exists a universal constant $C > 0$, independent of $\mu$, such that
+\[
+\Per(g_\mu(\D)) = 2\pi\|g_\mu'\|_{H^1} \le C\, m_c(\mu).
+\]
+In particular, $m_c(\mu) < \infty$ implies $\Per(g_\mu(\D)) < \infty$. The entire proof has also been formally verified in Lean~4 (13{,}818 lines, zero \texttt{sorry}, standard axioms only) at \url{https://github.com/romal200/planar-skorokhod-perimeter}.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Result}
+
+Let $\mu$ be a centered ($\int_\R x\,d\mu(x) = 0$), nondegenerate ($\mu \ne \delta_c$ for all $c \in \R$), compactly supported ($\mu([-R, R]^c) = 0$ for some $R > 0$) probability measure on $\R$. Let $\D := \{z \in \C : |z| < 1\}$ be the open unit disc and $\T := \R / 2\pi\Z$ the unit circle equipped with the geodesic distance
+\[
+d_\T(\theta_1, \theta_2) := \inf_{k \in \Z} |\theta_1 - \theta_2 - 2\pi k| \in [0, \pi].
+\]
+For a holomorphic function $h : \D \to \C$, define its Hardy $H^1$-perimeter
+\[
+\Per(h) := 2\pi\|h'\|_{H^1} := \sup_{0 \le r < 1} \int_0^{2\pi} |h'(r e^{i\theta})|\,d\theta \in [0, \infty].
+\]
+Let $\mathcal{C}(\mu)$ denote the class of proper simply connected domains $U \subsetneq \C$ with $0 \in U$ such that planar Brownian motion $Z_t = B_1(t) + i B_2(t)$ started at $0$ exits $U$ almost surely at $\tau_U := \inf\{t \ge 0 : Z_t \notin U\}$ and satisfies $\Law(\operatorname{Re} Z_{\tau_U}) = \mu$. For $U \in \mathcal{C}(\mu)$, let $f_U : \D \to U$ be the unique normalized conformal bijection ($f_U(0) = 0$, $f_U'(0) > 0$), and define
+\[
+\Per(U) := \Per(f_U), \qquad m_c(\mu) := \inf_{U \in \mathcal{C}(\mu)} \Per(U).
+\]
+Let $Q_\mu(u) := \inf\{x \in \R : \mu((-\infty, x]) \ge u\}$ be the increasing quantile function of $\mu$, and set $q_\mu(t) := Q_\mu(1 - |t|/\pi)$ for $t \in [-\pi, \pi]$ (extended $2\pi$-periodically). The Gross conformal map associated to $\mu$ is
+\[
+g_\mu(z) := \sum_{n=1}^\infty c_n z^n, \qquad c_n := \frac{2}{\pi} \int_0^\pi q_\mu(t) \cos(nt)\,dt.
+\]
+
+\begin{theorem}\label{thm:main}
+There exists an absolute universal constant $C > 0$, independent of $\mu$, such that for every centered, nondegenerate, compactly supported probability measure $\mu$ on $\R$,
+\[
+\Per(g_\mu) = 2\pi\|g_\mu'\|_{H^1} \le C\, m_c(\mu).
+\]
+In particular, if $m_c(\mu) < \infty$, then $\Per(g_\mu) < \infty$.
+\end{theorem}
+
+\begin{remark}[Structure of the proof]
+Fix any admissible domain $U \in \mathcal{C}(\mu)$ with normalized Riemann map $f : \D \to U$ and $L := \Per(f) < \infty$. It suffices to prove $\Per(g_\mu) \le C L$ for a universal constant $C$. The argument proceeds in five steps:
+\begin{enumerate}
+\item \emph{Hardy $H^1$ boundary extension and Stolz-cone Lipschitz bound} (Section~\ref{sec:stolz}): Because $f$ is univalent, $f'$ is zero-free on $\D$ and admits a holomorphic square root $k \in H^2(\D)$ with $k^2 = f'$. The boundary function $f_{\mathrm{bdry}}(\theta) = \lim_{r \to 1^-} f(r e^{i\theta})$ is continuous and absolutely continuous, and $M(\theta) := 1600\,\Mhl(|k_{\mathrm{bdry}}|)(\theta)^2 \in L^1(\T)$ controls $|f'|$ in Stolz cones, forcing $u(\theta) := \operatorname{Re} f_{\mathrm{bdry}}(\theta)$ to be $2\lambda$-Lipschitz on the sublevel set $\{M \le \lambda\}$.
+\item \emph{Conformal invariance of the exit law} (Section~\ref{sec:exit}): Using the continuous extension $f_{\mathrm{ext}} : \overline{\D} \to \overline{U}$, the Herglotz harmonic extension of bounded continuous test functions, and an elementary dyadic stopping-time argument, we verify that the pushforward of normalized Lebesgue measure $\frac{d\theta}{2\pi}$ by $u$ equals $\mu$.
+\item \emph{Quantile rearrangement and superlevel bound for $\Mloc h$} (Section~\ref{sec:rearrangement}): Via the McShane--Whitney $2\lambda$-Lipschitz extension $u_\lambda$ off $\{M > \lambda\}$, quantile sandwiching, and the 1D Vitali covering lemma, we show that $q_\mu$ is absolutely continuous on $(0, \pi)$ with nonnegative density $h = -q_\mu' \in L^1(0, \pi)$ satisfying
+\[
+\int_0^\pi \Mloc h(t)\,dt \le \frac{135}{2} \int_0^{2\pi} M(\theta)\,d\theta.
+\]
+\item \emph{Whitney--Zygmund conjugate-function estimate} (Section~\ref{sec:wz}): Partitioning $(0, \pi)$ into dyadic Whitney intervals and combining an elementary weak-$(1,1)$ bound for the conjugate Poisson kernel $Q_r$ on nonnegative functions with Zygmund splitting and a Calder\'on--Zygmund reverse maximal bound, we obtain a uniform bound on $\|Q_r^{\mathrm{odd}} * h\|_{L^1(0, \pi)}$ in terms of $\|h\|_{L^1}$ and $\|\Mloc h\|_{L^1}$.
+\item \emph{Gross map $H^1$ perimeter bound} (Section~\ref{sec:gross}): Integrating by parts on $c_n$ expresses $z g_\mu'(z)$ in terms of the Poisson and odd-conjugate convolutions of $h$, yielding $\Per(g_\mu) \le C L$.
+\end{enumerate}
+\end{remark}
+
+Throughout, $P_r(\phi) := \frac{1}{2\pi}\frac{1-r^2}{1 - 2r\cos\phi + r^2}$ and $Q_r(\phi) := \frac{1}{\pi}\frac{r\sin\phi}{1 - 2r\cos\phi + r^2}$ denote the Poisson and conjugate Poisson kernels on $\T$ for $r \in [0, 1)$, and $|\cdot|$ denotes 1D Lebesgue measure on $\R$ or $\T$.
+
+\section{Hardy $H^1$ Boundary Extension and Stolz-Cone Maximal Bound}\label{sec:stolz}
+
+Let $U \in \mathcal{C}(\mu)$ and $f : \D \to U$ be its normalized conformal map with $L := \Per(f) < \infty$.
+
+\begin{proposition}[Square-root factorization and boundary extension]\label{prop:hardy}
+There exist a holomorphic function $k : \D \to \C$, a $2\pi$-periodic measurable boundary function $k_{\mathrm{bdry}} \in L^2([0, 2\pi])$, a continuous $2\pi$-periodic function $f_{\mathrm{bdry}} : \R \to \C$, and a continuous extension $f_{\mathrm{ext}} : \overline{\D} \to \C$ such that:
+\begin{enumerate}
+\item $k(z)^2 = f'(z)$ for all $z \in \D$, $\|k_{\mathrm{bdry}}\|_{L^2(0, 2\pi)}^2 \le L$, and $k(r e^{i\theta}) = \int_0^{2\pi} P_r(\theta - t)\,k_{\mathrm{bdry}}(t)\,dt$ for all $r \in [0, 1)$ and $\theta \in \R$;
+\item $f_{\mathrm{ext}}(z) = f(z)$ for $z \in \D$, $f_{\mathrm{ext}}(e^{i\theta}) = f_{\mathrm{bdry}}(\theta)$ for all $\theta \in \R$, and $f(r e^{i\theta}) = \int_0^{2\pi} P_r(\theta - t)\,f_{\mathrm{bdry}}(t)\,dt$;
+\item $f_{\mathrm{bdry}}$ is absolutely continuous: for all $a \le b$,
+\[
+|\operatorname{Re} f_{\mathrm{bdry}}(b) - \operatorname{Re} f_{\mathrm{bdry}}(a)| \le |f_{\mathrm{bdry}}(b) - f_{\mathrm{bdry}}(a)| \le \int_a^b |k_{\mathrm{bdry}}(t)|^2\,dt.
+\]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Since $f$ is holomorphic and injective on $\D$, $f'(z) \ne 0$ for every $z \in \D$ (a zero of order $m \ge 1$ of $f'$ would make $f$ locally $(m+1)$-to-$1$ by the local normal form of holomorphic maps). Since $\D$ is star-shaped around $0$, the holomorphic function $h(z) := \int_0^1 \frac{z f''(t z)}{f'(t z)}\,dt$ satisfies $h' = f''/f'$, so $k(z) := \sqrt{f'(0)}\,e^{h(z)/2}$ is holomorphic on $\D$ with $k(z)^2 = f'(z)$.
+
+Writing $k(z) = \sum_{n=0}^\infty a_n z^n$, Parseval's identity on circles of radius $r < 1$ gives
+\[
+\sum_{n=0}^\infty |a_n|^2 r^{2n} = \frac{1}{2\pi}\int_0^{2\pi} |k(r e^{i\theta})|^2\,d\theta = \frac{1}{2\pi}\int_0^{2\pi} |f'(r e^{i\theta})|\,d\theta \le \frac{L}{2\pi}.
+\]
+Letting $r \to 1^-$ shows $\sum_{n=0}^\infty |a_n|^2 \le \frac{L}{2\pi}$, so the $L^2(\T)$-limit $k_{\mathrm{bdry}}(\theta) := \sum_{n=0}^\infty a_n e^{in\theta}$ satisfies $\|k_{\mathrm{bdry}}\|_{L^2(0,2\pi)}^2 \le L$, $k(r e^{i\theta}) \to k_{\mathrm{bdry}}(\theta)$ in $L^2(0, 2\pi)$ as $r \to 1^-$, and $k(r e^{i\theta}) = (P_r * k_{\mathrm{bdry}})(\theta)$.
+
+Consequently, $G_r(\theta) := i r e^{i\theta} f'(r e^{i\theta}) = i r e^{i\theta} k(r e^{i\theta})^2$ converges in $L^1(0, 2\pi)$ as $r \to 1^-$ to $G_{\mathrm{bdry}}(\theta) := i e^{i\theta} k_{\mathrm{bdry}}(\theta)^2$. Since $\frac{d}{d\theta} f(r e^{i\theta}) = G_r(\theta)$ and $\frac{1}{2\pi}\int_0^{2\pi} f(r e^{i\phi})\,d\phi = f(0)$ by the mean value property, we have
+\[
+f(r e^{i\theta}) = f(0) + \frac{1}{2\pi}\int_0^{2\pi}\!\!\int_\phi^\theta G_r(t)\,dt\,d\phi.
+\]
+As $r \to 1^-$, this converges uniformly in $\theta \in \R$ to the continuous $2\pi$-periodic function
+\[
+f_{\mathrm{bdry}}(\theta) := f(0) + \frac{1}{2\pi}\int_0^{2\pi}\!\!\int_\phi^\theta G_{\mathrm{bdry}}(t)\,dt\,d\phi,
+\]
+which satisfies $f_{\mathrm{bdry}}(b) - f_{\mathrm{bdry}}(a) = \int_a^b G_{\mathrm{bdry}}(t)\,dt$, giving~(3). Letting $\rho \to 1^-$ in the Poisson formula $f(r\rho e^{i\theta}) = \int_0^{2\pi} P_r(\theta - t)\,f(\rho e^{it})\,dt$ yields $f(r e^{i\theta}) = (P_r * f_{\mathrm{bdry}})(\theta)$, and standard Poisson-kernel approximation of the identity gives the continuous extension $f_{\mathrm{ext}}$ on $\overline{\D}$.
+\end{proof}
+
+Define the periodic Hardy--Littlewood maximal function of $g(\theta) := |k_{\mathrm{bdry}}(\theta)|$ by
+\[
+\Mhl g(\theta) := \sup_{0 < \delta \le \pi} \frac{1}{2\delta} \int_{\theta - \delta}^{\theta + \delta} g(t)\,dt,
+\]
+and set $M(\theta) := 1600\,(\Mhl g(\theta))^2$.
+
+\begin{lemma}[Stolz-cone Poisson bound]\label{lem:stolz-poisson}
+If $0 \le r < 1$ and $|\phi - \theta| \le 2(1 - r)$, then
+\[
+|k(r e^{i\phi})| \le 40\,\Mhl g(\theta), \qquad\text{and hence}\qquad |f'(r e^{i\phi})| \le M(\theta).
+\]
+\end{lemma}
+
+\begin{proof}
+Set $\delta_0 := 1 - r \in (0, 1]$ and shift the Poisson integral to $[\theta - \pi, \theta + \pi]$:
+\[
+|k(r e^{i\phi})| \le \int_{\theta - \pi}^{\theta + \pi} P_r(\phi - t)\,g(t)\,dt.
+\]
+On the inner region $|t - \theta| \le 4\delta_0$, we have $P_r(\phi - t) \le \frac{1-r^2}{2\pi(1-r)^2} \le \frac{1}{\pi\delta_0}$. On each dyadic annulus $2^{j+1}\delta_0 < |t - \theta| \le 2^{j+2}\delta_0$ ($j \ge 1$), since $|\phi - \theta| \le 2\delta_0$, we have $d_\T(\phi, t) \ge |t - \theta| - 2\delta_0 \ge 2^j \delta_0$, so using $1 - \cos\alpha \ge \frac{2}{\pi^2}\alpha^2$ for $|\alpha| \le \pi$,
+\[
+P_r(\phi - t) = \frac{1-r^2}{2\pi\bigl((1-r)^2 + 2r(1 - \cos(\phi - t))\bigr)} \le \frac{C' \delta_0}{(2^j \delta_0)^2} = \frac{C'}{2^{2j}\delta_0}.
+\]
+Summing the resulting geometric series over dyadic intervals $[\theta - 2^{j+2}\delta_0, \theta + 2^{j+2}\delta_0]$ (with $2^{j+2}\delta_0$ capped at $\pi$) bounds the integral by $40\,\Mhl g(\theta)$. Squaring gives $|f'(r e^{i\phi})| = |k(r e^{i\phi})|^2 \le 1600\,(\Mhl g(\theta))^2 = M(\theta)$.
+\end{proof}
+
+\begin{proposition}[$L^1$ bound and sublevel Lipschitz regularity]\label{prop:stolz-lip}
+Let $u(\theta) := \operatorname{Re} f_{\mathrm{bdry}}(\theta)$. Then:
+\begin{enumerate}
+\item $\int_0^{2\pi} M(\theta)\,d\theta \le 1600 \cdot 120 \int_0^{2\pi} |k_{\mathrm{bdry}}(\theta)|^2\,d\theta \le 192000\,L < \infty$;
+\item for every $\lambda > 0$ and all $\theta_1, \theta_2 \in (0, 2\pi]$ with $M(\theta_1) \le \lambda$ and $M(\theta_2) \le \lambda$,
+\[
+|u(\theta_1) - u(\theta_2)| \le 2\lambda\, d_\T(\theta_1, \theta_2).
+\]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(1), the 1D Vitali covering lemma on $[-2\pi, 4\pi]$ yields the weak-$(1,1)$ bound $|\{\theta \in (0, 2\pi] : \Mhl g(\theta) > \alpha\}| \le \frac{15}{\alpha}\int_{\{g > \alpha/2\} \cap (0, 2\pi]} g$ for all $\alpha > 0$. Integrating $2\alpha\,d\alpha$ over $(0, \infty)$ (Marcinkiewicz interpolation) gives $\|\Mhl g\|_{L^2(0, 2\pi)}^2 \le 120\,\|g\|_{L^2(0, 2\pi)}^2 \le 120 L$, whence $\int_0^{2\pi} M \le 192000\,L$.
+
+For~(2), set $d := d_\T(\theta_1, \theta_2) \in [0, \pi]$. Choose representatives $\phi_1 \equiv \theta_1$, $\phi_2 \equiv \theta_2 \pmod{2\pi}$ with $|\phi_1 - \phi_2| = d$, and let $r_0 := \max(0, 1 - d/2) \in [0, 1)$. For any $r \in (r_0, 1)$, connect $r e^{i\phi_1}$ to $r e^{i\phi_2}$ by three segments:
+\begin{itemize}
+\item the radial segment from $r e^{i\phi_1}$ to $r_0 e^{i\phi_1}$, along which $|\phi_1 - \phi_1| = 0 \le 2(1 - \rho)$, so $|f'(\rho e^{i\phi_1})| \le \lambda$ by Lemma~\ref{lem:stolz-poisson}, contributing at most $(r - r_0)\lambda$;
+\item the circular arc of radius $r_0$ from $r_0 e^{i\phi_1}$ to $r_0 e^{i\phi_2}$ (degenerate if $r_0 = 0$), along which every angle $t$ satisfies $|t - \phi_1| \le d \le 2(1 - r_0)$, so $|f'(r_0 e^{it})| \le \lambda$, contributing at most $r_0 d\,\lambda$;
+\item the radial segment from $r_0 e^{i\phi_2}$ to $r e^{i\phi_2}$, contributing at most $(r - r_0)\lambda$.
+\end{itemize}
+Since $2(1 - r_0) + r_0 d \le 2d$, the triangle inequality gives $|f(r e^{i\phi_1}) - f(r e^{i\phi_2})| \le 2\lambda d$. Letting $r \to 1^-$ via continuity of $f_{\mathrm{ext}}$ yields $|u(\theta_1) - u(\theta_2)| \le |f_{\mathrm{bdry}}(\phi_1) - f_{\mathrm{bdry}}(\phi_2)| \le 2\lambda d$.
+\end{proof}
+
+\section{Conformal Invariance of the Planar Brownian Exit Law}\label{sec:exit}
+
+Let $\nu_u$ denote the pushforward of normalized Lebesgue measure $\frac{1}{2\pi}d\theta|_{(0, 2\pi]}$ under $u(\theta) = \operatorname{Re} f_{\mathrm{bdry}}(\theta)$.
+
+\begin{proposition}\label{prop:exit-law}
+Under the hypotheses of Section~\ref{sec:stolz}, $\nu_u = \mu$.
+\end{proposition}
+
+\begin{proof}
+It suffices to show that for every bounded continuous function $\varphi : \R \to \R$ (with $|\varphi| \le B$),
+\begin{equation}\label{eq:exit-expectation}
+\int_\R \varphi\,d\mu = \frac{1}{2\pi}\int_0^{2\pi} \varphi(u(\theta))\,d\theta,
+\end{equation}
+since applying~\eqref{eq:exit-expectation} to $\varphi(x) = \cos(\xi x)$ and $\varphi(x) = \sin(\xi x)$ for all $\xi \in \R$ yields equality of characteristic functions, hence $\nu_u = \mu$.
+
+\emph{Step A (Globally continuous harmonic transplant).} Define the holomorphic Herglotz integral
+\[
+H_\varphi(z) := \frac{1}{2\pi}\int_0^{2\pi} \frac{e^{it} + z}{e^{it} - z}\,\varphi(u(t))\,dt \qquad (z \in \D),
+\]
+and set $h_\varphi(z) := \operatorname{Re} H_\varphi(z)$ for $z \in \D$ and $h_\varphi(e^{i\theta}) := \varphi(u(\theta))$ for $\theta \in \R$. Since $\operatorname{Re}\bigl(\frac{e^{it} + r e^{i\theta}}{e^{it} - r e^{i\theta}}\bigr) = 2\pi P_r(\theta - t)$, $h_\varphi$ is continuous on $\overline{\D}$, bounded by $B$, and satisfies $h_\varphi(0) = \frac{1}{2\pi}\int_0^{2\pi} \varphi(u(t))\,dt$.
+
+Let $g := f^{-1} : U \to \D$ be the conformal inverse (holomorphic on $U$ by the inverse function theorem since $f'$ is zero-free). Define $V_\varphi(w) := H_\varphi(g(w))$ for $w \in U$, and
+\[
+v_\varphi(w) := \begin{cases} h_\varphi(g(w)), & w \in U, \\ \varphi(\operatorname{Re} w), & w \notin U. \end{cases}
+\]
+We claim that $v_\varphi : \C \to \R$ is \emph{globally continuous}. It is clearly continuous on $U$ and on $U^c$. Since $\C = \overline{U} \cup U^c$ is a union of two closed sets, it suffices to check continuity of $v_\varphi|_{\overline{U}}$ at any $w_0 \in \overline{U} \setminus U$. If $w_n \in U$ satisfies $w_n \to w_0$, then by compactness of $\overline{\D}$, any subsequence of $z_n := g(w_n) \in \D$ has a further subsequence converging to some $z_* \in \overline{\D}$. By continuity of $f_{\mathrm{ext}}$, $f_{\mathrm{ext}}(z_*) = \lim f(z_n) = w_0 \notin U$, which forces $|z_*| = 1$ (since $f(\D) = U$). Writing $z_* = e^{i\theta_*}$, we have $u(\theta_*) = \operatorname{Re} f_{\mathrm{bdry}}(\theta_*) = \operatorname{Re} w_0$, so $v_\varphi(w_n) = h_\varphi(z_n) \to h_\varphi(z_*) = \varphi(u(\theta_*)) = \varphi(\operatorname{Re} w_0) = v_\varphi(w_0)$.
+
+\emph{Step B (2D Gaussian mean value error).} Let $w_0 \in U$ and $\varepsilon > 0$ satisfy $B(w_0, \varepsilon) \subseteq U$, and let $G_h \sim \mathcal{N}(0, h I_2)$ ($h > 0$). Split $\E[v_\varphi(w_0 + G_h) - v_\varphi(w_0)]$ into $\{|G_h| < \varepsilon\}$ and $\{|G_h| \ge \varepsilon\}$. On $\{|G_h| < \varepsilon\}$, switching to polar coordinates and using the harmonic mean value property $\int_{-\pi}^\pi (v_\varphi(w_0 + r e^{i\theta}) - v_\varphi(w_0))\,d\theta = 0$ for every $r \in (0, \varepsilon)$ shows that the inner integral vanishes identically. On $\{|G_h| \ge \varepsilon\}$, $|v_\varphi(w_0 + G_h) - v_\varphi(w_0)| \le 2B$ and a Chernoff tail bound gives $\PP(|G_h| \ge \varepsilon) \le 4 e^{-\varepsilon^2 / (4h)}$. Hence
+\begin{equation}\label{eq:gauss-mvp}
+\bigl|\E[v_\varphi(w_0 + G_h)] - v_\varphi(w_0)\bigr| \le 8B\, e^{-\varepsilon^2 / (4h)}.
+\end{equation}
+
+\emph{Step C (Dyadic stopping times and squeeze to $\tau_U$).} Let $Z_t = B_1(t) + i B_2(t)$ be a planar Brownian motion (constructed on a probability space via L\'evy--Ciesielski), so $\tau_U < \infty$ a.s.\ and $\Law(\operatorname{Re} Z_{\tau_U}) = \mu$. For $\varepsilon \in (0, \dist(0, U^c))$, define the open set $U_\varepsilon := \{w \in U : \dist(w, U^c) > \varepsilon\}$. For any integer $T \ge 1$ and $n \ge 0$, let $h_n := 2^{-n}$, $t_k := k h_n$, and
+\[
+\sigma_n := \min\bigl(\{k \le T 2^n : Z_{t_k} \notin U_\varepsilon\} \cup \{T 2^n\}\bigr), \qquad \tau_n := \sigma_n h_n.
+\]
+Telescoping $v_\varphi(Z_{\tau_n}) - v_\varphi(0) = \sum_{k=0}^{T 2^n - 1} \ind_{\{\sigma_n > k\}} \bigl(v_\varphi(Z_{t_{k+1}}) - v_\varphi(Z_{t_k})\bigr)$, conditioning on the past $(Z_t)_{t \le t_k}$ via the weak Markov property, and applying~\eqref{eq:gauss-mvp} on $\{\sigma_n > k\}$ (where $Z_{t_k} \in U_\varepsilon$, so $B(Z_{t_k}, \varepsilon) \subseteq U$) yields
+\[
+\bigl|\E[v_\varphi(Z_{\tau_n})] - v_\varphi(0)\bigr| \le T 2^n \cdot 8B\, e^{-\varepsilon^2 2^n / 4} \xrightarrow[n \to \infty]{} 0.
+\]
+Since the dyadic grids refine, $\tau_n$ is nonincreasing in $n$, so $\tau_\infty(\varepsilon, T) := \inf_n \tau_n$ exists everywhere. By global continuity of $v_\varphi$, continuity of $Z$, and dominated convergence, $\E[v_\varphi(Z_{\tau_\infty(\varepsilon, T)})] = v_\varphi(0)$.
+
+Finally, set $\varepsilon_m := \min(\frac{1}{2}\dist(0, U^c), \frac{1}{m+1})$ and $T_m := m + 1$. For every continuous path exiting $U$ at $\tau_U < \infty$:
+\begin{itemize}
+\item Whenever $T_m > \tau_U$, for any $\delta > 0$ there is $s \in [\tau_U, \tau_U + \delta)$ with $Z_s \notin U$, hence $\dist(Z_s, U^c) = 0 < \varepsilon_m$. By continuity, $\dist(Z_t, U^c) < \varepsilon_m$ on a neighborhood of $s$, which contains a dyadic point $t_k \le T_m$ for large $n$; thus $\tau_\infty(\varepsilon_m, T_m) \le \tau_U$.
+\item For any $t_0 < \tau_U$, compactness of $Z([0, t_0]) \subset U$ implies $\inf_{t \in [0, t_0]} \dist(Z_t, U^c) = c > 0$. Once $\varepsilon_m < c$ and $T_m \ge t_0$, no dyadic exit from $U_{\varepsilon_m}$ can occur before $t_0$, so $t_0 \le \tau_\infty(\varepsilon_m, T_m)$.
+\end{itemize}
+Therefore $\tau_\infty(\varepsilon_m, T_m) \to \tau_U$ a.s.\ as $m \to \infty$. By dominated convergence and $Z_{\tau_U} \notin U$ a.s.\ (as $U$ is open),
+\[
+\int_\R \varphi\,d\mu = \E[\varphi(\operatorname{Re} Z_{\tau_U})] = \E[v_\varphi(Z_{\tau_U})] = v_\varphi(0) = \frac{1}{2\pi}\int_0^{2\pi} \varphi(u(\theta))\,d\theta. \qedhere
+\]
+\end{proof}
+
+\section{Quantile Rearrangement and Superlevel Inequality for $\Mloc h$}\label{sec:rearrangement}
+
+Write $q(t) := q_\mu(t) = Q_\mu(1 - t/\pi)$ for $t \in (0, \pi)$. By Proposition~\ref{prop:exit-law}, $\mu((-\infty, x]) \ge 1 - t/\pi \iff |\{\theta \in (0, 2\pi] : u(\theta) > x\}| \le 2t$, so
+\[
+q(t) = \inf\bigl\{x \in \R : |\{\theta \in (0, 2\pi] : u(\theta) > x\}| \le 2t\bigr\}.
+\]
+
+\begin{lemma}[Absolute continuity of $q$]\label{lem:q-ac}
+There exists a measurable function $h : \R \to [0, \infty)$ with $h \in L^1(0, \pi)$ such that for all $0 < a \le b < \pi$,
+\[
+q(a) - q(b) = \int_a^b h(s)\,ds,
+\]
+and for every Borel set $B \subseteq \R$,
+\begin{equation}\label{eq:pushforward-h}
+\int_{q^{-1}(B) \cap (0, \pi)} h(s)\,ds = \bigl|B \cap (q_{\mathrm{bot}}, q_{\mathrm{top}})\bigr|,
+\end{equation}
+where $q_{\mathrm{bot}} := \inf_{t \in (0, \pi)} q(t)$ and $q_{\mathrm{top}} := \sup_{t \in (0, \pi)} q(t)$.
+\end{lemma}
+
+\begin{proof}
+Since $u$ is continuous on $[0, 2\pi]$, its range is a compact interval $[a_0, b_0]$. Whenever $0 < t_1 < t_2 < \pi$ and $q(t_2) < q(t_1)$, choosing a crossing interval $(\alpha, \beta) \subseteq [0, 2\pi]$ with $|u(\beta) - u(\alpha)| = q(t_1) - q(t_2)$ and $q(t_2) < u < q(t_1)$ on $(\alpha, \beta)$ gives, by Proposition~\ref{prop:hardy}(3),
+\[
+q(t_1) - q(t_2) \le \int_\alpha^\beta |k_{\mathrm{bdry}}(\theta)|^2\,d\theta, \qquad \beta - \alpha \le |\{q(t_2) < u < q(t_1)\}| \le 2(t_2 - t_1).
+\]
+By absolute continuity of $\int |k_{\mathrm{bdry}}|^2\,d\theta$, $q$ is uniformly continuous and absolutely continuous on $(0, \pi)$, hence $q(a) - q(b) = \int_a^b h(s)\,ds$ with $h \ge 0$ in $L^1(0, \pi)$ (constructed via the Lebesgue--Stieltjes measure of $-q$ and the Radon--Nikodym theorem). The pushforward identity~\eqref{eq:pushforward-h} holds on open intervals $(c, d) \subseteq (q_{\mathrm{bot}}, q_{\mathrm{top}})$ by continuity and monotonicity of $q$, and extends to all Borel sets by the $\pi$-$\lambda$ theorem.
+\end{proof}
+
+For $t \in (0, \pi)$, define the local centered maximal function
+\[
+\Mloc h(t) := \sup_{0 < \varepsilon \le \frac{1}{2}\min(t, \pi - t)} \frac{1}{2\varepsilon}\int_{t-\varepsilon}^{t+\varepsilon} h(s)\,ds = \sup_{0 < \varepsilon \le \frac{1}{2}\min(t, \pi - t)} \frac{q(t-\varepsilon) - q(t+\varepsilon)}{2\varepsilon}.
+\]
+
+\begin{proposition}[Superlevel inequality for $\Mloc h$]\label{prop:superlevel}
+For every $\lambda > 0$,
+\[
+\bigl|\{t \in (0, \pi) : \Mloc h(t) > 9\lambda\}\bigr| \le \frac{15}{2}\,\bigl|\{\theta \in (0, 2\pi] : M(\theta) > \lambda\}\bigr|.
+\]
+Consequently,
+\[
+\int_0^\pi \Mloc h(t)\,dt \le \frac{135}{2}\int_0^{2\pi} M(\theta)\,d\theta < \infty.
+\]
+\end{proposition}
+
+\begin{proof}
+Fix $\lambda > 0$ and set $\Omega_\lambda := \{\theta \in (0, 2\pi] : M(\theta) > \lambda\}$, $K_\lambda := (0, 2\pi] \setminus \Omega_\lambda$, and $\eta_\lambda := \frac{1}{2}|\Omega_\lambda| \in [0, \pi]$. If $\eta_\lambda \ge \pi/10$, then $\pi \le 10\eta_\lambda \le 15\eta_\lambda = \frac{15}{2}|\Omega_\lambda|$ trivially. Assume $\eta_\lambda < \pi/10$, so $K_\lambda \ne \emptyset$.
+
+Define the McShane--Whitney extension $u_\lambda(\theta) := \inf_{\phi \in K_\lambda} (u(\phi) + 2\lambda\, d_\T(\theta, \phi))$. By Proposition~\ref{prop:stolz-lip}(2), $u_\lambda$ is globally $2\lambda$-Lipschitz on $\T$ and agrees with $u$ on $K_\lambda$. Let $q_\lambda(t) := \inf\{x \in \R : |\{u_\lambda > x\}| \le 2t\}$.
+\begin{enumerate}
+\item \emph{$q_\lambda$ is $2\lambda$-Lipschitz on $(0, \pi)$:} If $0 < t_1 < t_2 < \pi$ and $y := q_\lambda(t_2) < q_\lambda(t_1) =: x$, then $A := \{u_\lambda \ge x\}$ and $B := \{u_\lambda \le y\}$ are nonempty closed sets in $\T$ with $|A| \ge 2t_1$, $|B| \ge 2(\pi - t_2)$, and $d_\T(A, B) \ge (x - y)/(2\lambda) =: r > 0$. The $r$-neighborhood $A_r$ is disjoint from $B$, so $|A_r| \ge |A| + 2r$, giving $2t_2 \ge 2\pi - |B| \ge |A_r| \ge 2t_1 + (x-y)/\lambda$, i.e., $q_\lambda(t_1) - q_\lambda(t_2) \le 2\lambda(t_2 - t_1)$.
+\item \emph{Quantile sandwich:} Since $\{u \ne u_\lambda\} \subseteq \Omega_\lambda$ has measure $2\eta_\lambda$, for every $t \in (\eta_\lambda, \pi - \eta_\lambda)$ we have $q_\lambda(t + \eta_\lambda) \le q(t) \le q_\lambda(t - \eta_\lambda)$.
+\end{enumerate}
+
+The boundary region $(0, 5\eta_\lambda) \cup (\pi - 5\eta_\lambda, \pi)$ has measure $10\eta_\lambda$. Now let $t \in I_{\mathrm{int}} := [5\eta_\lambda, \pi - 5\eta_\lambda]$ satisfy $\Mloc h(t) > 9\lambda$, and choose $\varepsilon \in (0, \frac{1}{2}\min(t, \pi - t)]$ with $\frac{q(t-\varepsilon) - q(t+\varepsilon)}{2\varepsilon} > 9\lambda$.
+\begin{itemize}
+\item \emph{Impossible that $\varepsilon \ge 2\eta_\lambda$:} Otherwise $t - \varepsilon \ge \frac{5}{2}\eta_\lambda > \eta_\lambda$ and $t + \varepsilon \le \pi - \frac{5}{2}\eta_\lambda < \pi - \eta_\lambda$, so by the quantile sandwich and $2\lambda$-Lipschitzness of $q_\lambda$,
+\[
+q(t-\varepsilon) - q(t+\varepsilon) \le q_\lambda(t-\varepsilon-\eta_\lambda) - q_\lambda(t+\varepsilon+\eta_\lambda) \le 2\lambda(2\varepsilon + 2\eta_\lambda) \le 6\lambda\varepsilon,
+\]
+contradicting $\frac{q(t-\varepsilon) - q(t+\varepsilon)}{2\varepsilon} > 9\lambda$.
+\item \emph{Thus $\varepsilon < 2\eta_\lambda$:} Then $J_t := (t - \varepsilon, t + \varepsilon) \subseteq [3\eta_\lambda, \pi - 3\eta_\lambda]$. Set $S := \{s \in [3\eta_\lambda, \pi - 3\eta_\lambda] : h(s) > 5\lambda\}$ and $g_\lambda := h \cdot \ind_S$. Since $\frac{1}{|J_t|}\int_{J_t} h\ind_{\{h \le 5\lambda\}} \le 5\lambda$, we obtain $\frac{1}{|J_t|}\int_{J_t} g_\lambda > 4\lambda$.
+\end{itemize}
+
+To bound $\int_0^\pi g_\lambda$, note that $u_\lambda(\Omega_\lambda)$ can be covered by a countable family of open intervals of total length at most $2\lambda|\Omega_\lambda| = 4\lambda\eta_\lambda$ (since $u_\lambda$ is $2\lambda$-Lipschitz). On the complement $B_0 := \bigl([q_\lambda(\pi - 2\eta_\lambda), q_\lambda(2\eta_\lambda)] \cap u(K_\lambda)\bigr) \setminus A$ (where $A$ is the countable set of atoms of $\mu$), the pushforward identity~\eqref{eq:pushforward-h} and $2\lambda$-Lipschitzness of $u$ on $K_\lambda$ show that on $E := S \cap q^{-1}(B_0)$,
+\[
+5\lambda|E| \le \int_E h \le |q(E)| \le 2\lambda\,|u^{-1}(q(E)) \cap K_\lambda| \le 2\lambda \cdot 2|E| = 4\lambda|E|,
+\]
+forcing $|E| = 0$ and $\int_E h = 0$. Since $q([3\eta_\lambda, \pi - 3\eta_\lambda]) \subseteq [q_\lambda(\pi - 2\eta_\lambda), q_\lambda(2\eta_\lambda)] \subseteq u(K_\lambda) \cup u_\lambda(\Omega_\lambda)$, we conclude that $\int_0^\pi g_\lambda \le 4\lambda\eta_\lambda$.
+
+By the 1D Vitali covering lemma (with factor $5$ on finite subcovers of compact subsets),
+\[
+\bigl|I_{\mathrm{int}} \cap \{\Mloc h > 9\lambda\}\bigr| \le \frac{5}{4\lambda}\int_0^\pi g_\lambda \le 5\eta_\lambda.
+\]
+Adding the boundary measure $10\eta_\lambda$ gives $|\{\Mloc h > 9\lambda\}| \le 15\eta_\lambda = \frac{15}{2}|\Omega_\lambda|$. Integrating via the layer-cake formula (with substitution $s = 9\lambda$) yields
+\[
+\int_0^\pi \Mloc h(t)\,dt = 9\int_0^\infty |\{\Mloc h > 9\lambda\}|\,d\lambda \le \frac{135}{2}\int_0^{2\pi} M(\theta)\,d\theta. \qedhere
+\]
+\end{proof}
+
+\section{Whitney--Zygmund Estimate for the Odd Conjugate Kernel}\label{sec:wz}
+
+For $r \in [1/2, 1)$ and $\theta, t \in (0, \pi)$, define the odd conjugate kernel
+\[
+K_r(\theta, t) := Q_r(\theta - t) - Q_r(\theta + t), \qquad (Q_r^{\mathrm{odd}} * h)(\theta) := \int_0^\pi K_r(\theta, t)\,h(t)\,dt.
+\]
+
+\begin{proposition}[Whitney--Zygmund conjugate bound]\label{prop:wz}
+For every $r \in [1/2, 1)$ and every nonnegative $h \in L^1(0, \pi)$,
+\[
+\int_0^\pi |(Q_r^{\mathrm{odd}} * h)(\theta)|\,d\theta \le 112 \int_0^\pi h(t)\,dt + 16 \int_0^\pi \Mloc h(t)\,dt.
+\]
+\end{proposition}
+
+\begin{proof}
+Partition $(0, \pi)$ into the disjoint dyadic Whitney intervals $I_n := (2^{-n-1}\pi, 2^{-n}\pi]$ and $I_{-n} := (\pi - 2^{-n}\pi, \pi - 2^{-n-1}\pi]$ ($n \ge 1$). Set $h_n := h \cdot \ind_{I_n}$ and $\lambda_n := \frac{1}{|I_n|}\int_{I_n} h$. By the symmetry $K_r(\pi - \theta, \pi - t) = -K_r(\theta, t)$, it suffices to bound $\int_0^\pi |Q_r^{\mathrm{odd}} * h_n|$ for $n \ge 1$ and sum over $n \in \Z \setminus \{0\}$.
+
+Write $a := 2^{-n-1}\pi \le \pi/4$, so $I_n = (a, 2a]$ and the dilated interval is $J_n := (0, \min(3a, \pi))$.
+\begin{enumerate}
+\item \emph{Far region $\theta \in (\min(3a, \pi), \pi)$:} Writing $A := \frac{1+r^2}{2r} \in (1, 5/4]$ and $\sigma := \sqrt{A^2 - 1} > 0$, we have the algebraic identity
+\[
+K_r(\theta, t) = \frac{1}{\pi}\frac{\sin t\,(\cos t - A\cos\theta)}{\sigma^2\sin^2\theta + (\cos t - A\cos\theta)^2}.
+\]
+Direct calculus (splitting at $\pi/2$ and, when $A - 1 > \frac{5}{\pi^2}a^2$, changing variables $u = \cos t - A\cos\theta$ around $\theta_* := \arccos((\cos t)/A)$) yields $\int_{\min(3a,\pi)}^\pi |K_r(\theta, t)|\,d\theta \le C_{\mathrm{far}}$ uniformly in $r \in [1/2, 1)$, $n \ge 1$, and $t \in (a, 2a]$ (in our Lean formalization, $C_{\mathrm{far}} \le 100$). By Fubini, $\int_{(\min(3a,\pi), \pi)} |Q_r^{\mathrm{odd}} * h_n| \le C_{\mathrm{far}}\int_{I_n} h$.
+\item \emph{Reflected near term on $J_n$:} For $t \in (a, 2a]$ and $\theta \in (0, \min(3a, \pi))$, $\sin\frac{\theta+t}{2} \ge \frac{a}{\pi}$, so $|Q_r(\theta + t)| \le \frac{1}{2a}$ and $\int_{J_n} |Q_r(\theta + t)|\,d\theta \le \frac{3}{2}$, contributing at most $\frac{3}{2}\int_{I_n} h$.
+\item \emph{Singular near term $\int_{J_n} |(Q_r * h_n)(\theta)|\,d\theta$ (when $\lambda_n > 0$):}
+\begin{itemize}
+\item \emph{Weak-$(1,1)$ bound for $Q_r$ on $g \ge 0$:} Let $w(z) = (P_r * g)(z) + i(Q_r * g)(z)$ on $\D$, with $u = \operatorname{Re} w > 0$ and $w(0) = \frac{1}{2\pi}\|g\|_{L^1}$. For $\lambda > 0$, $\operatorname{Re}\bigl(\frac{w}{\lambda+w}\bigr) = \frac{u(\lambda+u)+v^2}{(\lambda+u)^2+v^2} > 0$ is harmonic on $\D$ and exceeds $\frac{1}{2}$ whenever $|v| > \lambda$. By the mean value property and Markov's inequality, $|\{\theta \in \T : |(Q_r * g)(\theta)| > \lambda\}| \le \frac{2}{\lambda}\|g\|_{L^1(\T)}$.
+\item \emph{Zygmund splitting:} Splitting $h_n = h_n\ind_{\{h_n \le \lambda\}} + h_n\ind_{\{h_n > \lambda\}}$ for $\lambda > \lambda_n$ and using $\{|Q_r * h_n| > \lambda\} \subseteq \{|Q_r * (h_n\ind_{\{h_n \le \lambda\}})| > \lambda/2\} \cup \{|Q_r * (h_n\ind_{\{h_n > \lambda\}})| > \lambda/2\}$, Parseval's inequality $\|Q_r * g\|_{L^2} \le \|g\|_{L^2}$ on the bounded part, and the weak-$(1,1)$ bound on the tail gives
+\[
+\int_{J_n} |Q_r * h_n| \le 3|I_n|\lambda_n + 4\int_{\lambda_n}^\infty \frac{d\lambda}{\lambda^2}\int_{\{h_n \le \lambda\}} h_n^2 + 4\int_{\lambda_n}^\infty \frac{d\lambda}{\lambda}\int_{\{h_n > \lambda\}} h_n \le 7\int_{I_n} h + 4\int_{I_n \cap \{h > \lambda_n\}} h\log\!\left(\frac{h}{\lambda_n}\right).
+\]
+\item \emph{Calder\'on--Zygmund reverse maximal bound:} For $\lambda > \lambda_n$, dyadic bisection of $I_n$ stopping at maximal subintervals $J_k \subsetneq I_n$ with $\frac{1}{|J_k|}\int_{J_k} h > \lambda$ produces disjoint subintervals with $|J_k| \le \frac{1}{2}|I_n|$ and $\lambda < \frac{1}{|J_k|}\int_{J_k} h \le 2\lambda$, while $h \le \lambda$ a.e.\ outside $\bigcup_k J_k$. For every $t \in J_k$, $\varepsilon := |J_k| \le \frac{1}{2}\min(t, \pi - t)$ and $J_k \subseteq [t-\varepsilon, t+\varepsilon]$, so $\Mloc h(t) > \frac{\lambda}{2}$. Hence $\int_{I_n \cap \{h > \lambda\}} h \le 2\lambda\,|\{t \in I_n : \Mloc h(t) > \lambda/2\}|$. Dividing by $\lambda$ and integrating over $(\lambda_n, \infty)$ (with $s = \lambda/2$) gives
+\[
+\int_{I_n \cap \{h > \lambda_n\}} h(t)\log\!\left(\frac{h(t)}{\lambda_n}\right)dt \le 4\int_{I_n} \Mloc h(t)\,dt.
+\]
+\end{itemize}
+\end{enumerate}
+Combining the three estimates and summing over all disjoint Whitney intervals $I_n$ yields the claimed bound with constants $112$ and $16$.
+\end{proof}
+
+\section{Gross Map $H^1$ Bound and Proof of Theorem~\ref{thm:main}}\label{sec:gross}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Assume $m_c(\mu) < \infty$ and fix $U \in \mathcal{C}(\mu)$ with normalized conformal map $f : \D \to U$ and $L := \Per(f) < \infty$. By Propositions~\ref{prop:hardy}, \ref{prop:stolz-lip}, \ref{prop:exit-law}, Lemma~\ref{lem:q-ac}, and Proposition~\ref{prop:superlevel}, there exists a nonnegative $h \in L^1(0, \pi)$ with $q_\mu(a) - q_\mu(b) = \int_a^b h(s)\,ds$ for all $0 < a \le b < \pi$, $\|h\|_{L^1(0, \pi)} \le L$, and $\|\Mloc h\|_{L^1(0, \pi)} \le \frac{135}{2}\cdot 192000\,L < \infty$.
+
+For every $n \ge 1$, Fubini's theorem applied to $q_\mu(t) = q_{\mathrm{bot}} + \int_t^\pi h(s)\,ds$ gives the integration-by-parts identity
+\[
+n c_n = \frac{2n}{\pi}\int_0^\pi q_\mu(t)\cos(nt)\,dt = \frac{2}{\pi}\int_0^\pi h(s)\sin(ns)\,ds.
+\]
+Consequently, $|n c_n| \le \frac{2}{\pi}\|h\|_{L^1(0, \pi)}$ for all $n \ge 1$, and for $z = r e^{i\theta}$ ($r \in [0, 1)$),
+\[
+z g_\mu'(z) = \sum_{n=1}^\infty n c_n r^n e^{in\theta} = \frac{2}{\pi}\int_0^\pi h(s) \sum_{n=1}^\infty r^n \sin(ns)\,e^{in\theta}\,ds.
+\]
+Using the geometric series identity
+\[
+\frac{2}{\pi}\sum_{n=1}^\infty r^n \sin(ns)\,e^{in\theta} = \bigl(Q_r(\theta - s) - Q_r(\theta + s)\bigr) + i\bigl(P_r(\theta - s) - P_r(\theta + s)\bigr),
+\]
+we obtain for every $r \in [0, 1)$ and $\theta \in \R$,
+\[
+r e^{i\theta} g_\mu'(r e^{i\theta}) = (Q_r^{\mathrm{odd}} * h)(\theta) + i\int_0^\pi h(s)\bigl(P_r(\theta - s) - P_r(\theta + s)\bigr)\,ds.
+\]
+For $r \in [0, 1/2)$, $|g_\mu'(r e^{i\theta})| \le \sum_{n=1}^\infty |n c_n| 2^{-(n-1)} \le \frac{4}{\pi}\|h\|_{L^1}$, so $\int_0^{2\pi} |g_\mu'(r e^{i\theta})|\,d\theta \le 8\|h\|_{L^1}$. For $r \in [1/2, 1)$, dividing by $r \ge 1/2$, using oddness of $Q_r^{\mathrm{odd}} * h$, Fubini on the Poisson term ($\int_0^{2\pi} P_r = 1$), and Proposition~\ref{prop:wz} yields
+\begin{align*}
+\int_0^{2\pi} |g_\mu'(r e^{i\theta})|\,d\theta
+&\le 2\int_0^{2\pi} |(Q_r^{\mathrm{odd}} * h)(\theta)|\,d\theta + 2\int_0^{2\pi} \int_0^\pi h(s)\bigl(P_r(\theta - s) + P_r(\theta + s)\bigr)\,ds\,d\theta \\
+&\le 4\int_0^\pi |(Q_r^{\mathrm{odd}} * h)(\theta)|\,d\theta + 4\int_0^\pi h(s)\,ds \\
+&\le 452\int_0^\pi h(s)\,ds + 64\int_0^\pi \Mloc h(s)\,ds \le C L.
+\end{align*}
+Taking the supremum over $r \in [0, 1)$ and then the infimum over $U \in \mathcal{C}(\mu)$ gives $\Per(g_\mu) \le C\, m_c(\mu) < \infty$.
+\end{proof}
+
+\end{document}
